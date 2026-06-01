@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import type { DebateState, DebateMessage, AgentId } from '../types';
 import { AGENTS } from '../lib/agents';
-import { initOpenAI, streamAgentResponse } from '../lib/openai';
+import { streamAgentResponse } from '../lib/openai';
 import { judgeDebate } from '../lib/judge';
 
 const initialState: DebateState = {
@@ -26,10 +26,8 @@ export function useDebate() {
   const startDebate = useCallback(async (
     topic: string,
     selectedAgents: AgentId[],
-    totalRounds: number,
-    apiKey: string
+    totalRounds: number
   ) => {
-    initOpenAI(apiKey);
     abortRef.current = false;
     messagesRef.current = [];
 

@@ -1,9 +1,17 @@
 import OpenAI from 'openai';
 
-let client: OpenAI | null = null;
+function getClient(): OpenAI {
+  const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
+  if (!apiKey) {
+    throw new Error('VITE_OPENAI_API_KEY environment variable is not set.');
+  }
+  return new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+}
 
-export function initOpenAI(apiKey: string) {
-  client = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+let _client: OpenAI | null = null;
+function client(): OpenAI {
+  if (!_client) _client = getClient();
+  return _client;
 }
 
 export async function streamAgentResponse(
@@ -13,15 +21,10 @@ export async function streamAgentResponse(
   onDone: (fullText: string) => void,
   onError: (error: Error) => void
 ): Promise<void> {
-  if (!client) {
-    onError(new Error('OpenAI client not initialized. Please enter your API key.'));
-    return;
-  }
-
   let fullText = '';
 
   try {
-    const stream = await client.chat.completions.create({
+    const stream = await client().chat.completions.create({
       model: 'gpt-4o',
       messages: [
         { role: 'system', content: systemPrompt },
@@ -50,11 +53,7 @@ export async function callOpenAIJson(
   userMessage: string,
   maxTokens = 1500
 ): Promise<string> {
-  if (!client) {
-    throw new Error('OpenAI client not initialized. Please enter your API key.');
-  }
-
-  const response = await client.chat.completions.create({
+  const response = await client().chat.completions.create({
     model: 'gpt-4o',
     messages: [
       { role: 'system', content: systemPrompt },

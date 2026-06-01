@@ -1,25 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { AgentId } from '../types';
 import { AGENTS, AGENT_ORDER } from '../lib/agents';
 import { AgentCard } from './AgentCard';
 
 interface SetupProps {
-  onStart: (topic: string, agents: AgentId[], rounds: number, apiKey: string) => void;
+  onStart: (topic: string, agents: AgentId[], rounds: number) => void;
   error?: string | null;
 }
 
 const ROUND_OPTIONS = [3, 5, 7];
 
+const EXAMPLE_TOPICS = [
+  'AI will eliminate more jobs than it creates',
+  'Universal Basic Income is inevitable',
+  'Social media does more harm than good',
+  'Nuclear energy is essential for climate goals',
+];
+
 export function Setup({ onStart, error }: SetupProps) {
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('debate_api_key') ?? '');
-  const [showKey, setShowKey] = useState(false);
   const [topic, setTopic] = useState('');
   const [selectedAgents, setSelectedAgents] = useState<AgentId[]>(['rationalist', 'humanist']);
   const [rounds, setRounds] = useState(3);
-
-  useEffect(() => {
-    if (apiKey) localStorage.setItem('debate_api_key', apiKey);
-  }, [apiKey]);
 
   function toggleAgent(id: AgentId) {
     setSelectedAgents(prev => {
@@ -32,14 +33,7 @@ export function Setup({ onStart, error }: SetupProps) {
     });
   }
 
-  const canStart = topic.trim().length > 0 && selectedAgents.length >= 2 && apiKey.trim().length > 0;
-
-  const EXAMPLE_TOPICS = [
-    'AI will eliminate more jobs than it creates',
-    'Universal Basic Income is inevitable',
-    'Social media does more harm than good',
-    'Nuclear energy is essential for climate goals',
-  ];
+  const canStart = topic.trim().length > 0 && selectedAgents.length >= 2;
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
@@ -65,30 +59,6 @@ export function Setup({ onStart, error }: SetupProps) {
           </div>
         )}
 
-        {/* API Key */}
-        <div className="mb-8">
-          <label className="block text-xs font-mono tracking-wider text-gray-400 uppercase mb-2">
-            OpenAI API Key
-          </label>
-          <div className="relative">
-            <input
-              type={showKey ? 'text' : 'password'}
-              value={apiKey}
-              onChange={e => setApiKey(e.target.value)}
-              placeholder="sk-..."
-              className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 pr-12 text-sm font-mono text-white placeholder-gray-600 focus:outline-none focus:border-gray-500 transition-colors"
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey(v => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors text-xs"
-            >
-              {showKey ? 'HIDE' : 'SHOW'}
-            </button>
-          </div>
-          <p className="text-xs text-gray-600 mt-1">Stored in localStorage. Never sent anywhere except OpenAI.</p>
-        </div>
-
         {/* Topic */}
         <div className="mb-8">
           <label className="block text-xs font-mono tracking-wider text-gray-400 uppercase mb-2">
@@ -98,6 +68,7 @@ export function Setup({ onStart, error }: SetupProps) {
             type="text"
             value={topic}
             onChange={e => setTopic(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && canStart && onStart(topic.trim(), selectedAgents, rounds)}
             placeholder="Enter a topic to debate..."
             className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-gray-500 transition-colors"
           />
@@ -163,7 +134,7 @@ export function Setup({ onStart, error }: SetupProps) {
 
         {/* Start Button */}
         <button
-          onClick={() => canStart && onStart(topic.trim(), selectedAgents, rounds, apiKey.trim())}
+          onClick={() => canStart && onStart(topic.trim(), selectedAgents, rounds)}
           disabled={!canStart}
           className={[
             'w-full py-4 rounded-xl font-black text-lg tracking-wide transition-all duration-200',
@@ -172,7 +143,7 @@ export function Setup({ onStart, error }: SetupProps) {
               : 'bg-gray-800 text-gray-600 cursor-not-allowed',
           ].join(' ')}
         >
-          {canStart ? '⚔ BEGIN DEBATE' : 'Enter topic, select 2+ agents, and add API key'}
+          {canStart ? '⚔ BEGIN DEBATE' : 'Enter a topic and select 2+ debaters'}
         </button>
 
         <p className="text-center text-xs text-gray-700 mt-4">

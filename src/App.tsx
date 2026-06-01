@@ -7,7 +7,7 @@ export default function App() {
   const { state, startDebate, reset } = useDebate();
 
   if (state.phase === 'setup') {
-    return <Setup onStart={startDebate} error={state.error} />;
+    return <Setup onStart={(topic, agents, rounds) => startDebate(topic, agents, rounds)} error={state.error} />;
   }
 
   if (state.phase === 'debate') {
